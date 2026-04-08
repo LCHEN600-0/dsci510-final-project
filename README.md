@@ -9,24 +9,29 @@ This project analyzes how champion performance and match-related features are as
 At the current stage, the project focuses on building and testing a Riot API data collection pipeline. The implemented code can retrieve match IDs, match details, and match timeline data from the Riot Match-V5 API. In addition, Riot Data Dragon is used as the main source of static champion data. Additional data cleaning, integration, and analysis will be completed in the next stage of the project.
 
 ## Data Sources
-- Riot Games Match-V5 API (match IDs and match details)
-- Riot Games Match-V5 Timeline API
-- Riot Data Dragon champion data
 
-## Project Structure
-- `src/`: source code
-- `data/`: local data files (ignored by git)
-- `results/`: output files (ignored by git)
-- `doc/`: project report PDF
-- `tests.py`: test script for API data collection
+| # | Data source | Name / short description | Source URL | Type | List of fields | Format | Access tested with Python? | Estimated size |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Riot Match-V5 API | Ranked match IDs and match details | Riot Developer API | API | match_id, gameVersion, queueId, championName, kills, deaths, assists, win, gameDuration | JSON | Yes | multiple matches |
+| 2 | Riot Match-V5 Timeline API | Timeline data for individual matches | Riot Developer API | API | match_id, frames, timestamps, events, gold, xp, level | JSON | Yes | multiple match timelines |
+| 3 | Riot Data Dragon | Static champion data | Data Dragon | Web JSON | champion name, title, tags, difficulty, stats | JSON | Yes | all champions |
 
-## How to Run
+## Results
+So far, the Riot API pipeline has been successfully tested. The current code can retrieve match IDs by PUUID, match details, and match timeline data. The test script can return ranked match information such as match ID, game version, queue type, champion name, K/D/A, and timeline frames. Riot Data Dragon has also been identified as the main source of static champion information for the next stage of the project.
+
+## Installation
 1. Install dependencies:  
    `pip install -r requirements.txt`
+
 2. Create a `.env` file in the project root and add your Riot API key:  
    `RIOT_API_KEY=your_api_key_here`
-3. Run the test script:  
-   `python tests.py`
+
+## Running analysis
+Run the test script from the project root:
+
+`python tests.py`
+
+The current script tests Riot API access and retrieves match IDs, match details, and timeline data.
 
 ## Notes
 - The `.env` file is not included in the repository.
