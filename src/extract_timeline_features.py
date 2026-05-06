@@ -10,7 +10,7 @@ HIGH_DIR = os.path.join(DATA_DIR, "high_elo")
 MID_DIR = os.path.join(DATA_DIR, "mid_elo")
 LOW_DIR = os.path.join(DATA_DIR, "low_elo")
 
-TIME_POINTS = [15, 20, 25]
+TIME_POINTS = [10, 15, 20, 25, 30]
 
 
 def load_json(filepath: str):

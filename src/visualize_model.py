@@ -4,52 +4,82 @@ import matplotlib.pyplot as plt
 
 from src.config import RESULTS_DIR
 
-MODEL_PERFORMANCE_PATH = os.path.join(RESULTS_DIR, "model_performance.csv")
+
+PERFORMANCE_PATH = os.path.join(RESULTS_DIR, "model_performance_comparison.csv")
 
 
 def load_csv(filepath: str) -> pd.DataFrame:
     return pd.read_csv(filepath)
 
 
-def plot_f1_by_time_point() -> None:
-    df = load_csv(MODEL_PERFORMANCE_PATH)
+def plot_f1_model_comparison() -> None:
+    df = load_csv(PERFORMANCE_PATH)
+
+    rf_df = df[df["model"] == "random_forest"].sort_values("time_point_min")
+    xgb_df = df[df["model"] == "xgboost"].sort_values("time_point_min")
 
     plt.figure(figsize=(8, 5))
-    plt.bar(df["time_point_min"].astype(str), df["f1_score"])
+    plt.plot(rf_df["time_point_min"], rf_df["f1_score"], marker="o", label="Random Forest")
+    plt.plot(xgb_df["time_point_min"], xgb_df["f1_score"], marker="o", label="XGBoost")
     plt.title("f1 score by time point")
     plt.xlabel("time point")
     plt.ylabel("f1 score")
+    plt.legend()
     plt.tight_layout()
-
-    output_path = os.path.join(RESULTS_DIR, "f1_by_time_point.png")
-    plt.savefig(output_path)
+    plt.savefig(os.path.join(RESULTS_DIR, "f1_model_comparison.png"))
     plt.close()
 
 
-def plot_feature_importance(time_point: int, top_n: int = 10) -> None:
-    filepath = os.path.join(RESULTS_DIR, f"feature_importance_{time_point}.csv")
-    df = load_csv(filepath).head(top_n)
+def build_gain_df(df: pd.DataFrame) -> pd.DataFrame:
+    rows = []
 
-    plt.figure(figsize=(10, 6))
-    plt.barh(df["feature"][::-1], df["importance"][::-1])
-    plt.title(f"top {top_n} features at {time_point} min")
-    plt.xlabel("importance")
-    plt.ylabel("feature")
+    for model_name in df["model"].unique():
+        model_df = df[df["model"] == model_name].sort_values("time_point_min").reset_index(drop=True)
+
+        for i in range(1, len(model_df)):
+            prev_time = model_df.loc[i - 1, "time_point_min"]
+            curr_time = model_df.loc[i, "time_point_min"]
+            gain = model_df.loc[i, "f1_score"] - model_df.loc[i - 1, "f1_score"]
+
+            rows.append({
+                "model": model_name,
+                "interval": f"{prev_time}-{curr_time}",
+                "f1_gain": round(gain, 4)
+            })
+
+    return pd.DataFrame(rows)
+
+
+def plot_f1_gain_by_interval() -> None:
+    df = load_csv(PERFORMANCE_PATH)
+    gain_df = build_gain_df(df)
+
+    rf_df = gain_df[gain_df["model"] == "random_forest"]
+    xgb_df = gain_df[gain_df["model"] == "xgboost"]
+
+    x = range(len(rf_df))
+    width = 0.35
+
+    plt.figure(figsize=(9, 5))
+    plt.bar([i - width / 2 for i in x], rf_df["f1_gain"], width=width, label="Random Forest")
+    plt.bar([i + width / 2 for i in x], xgb_df["f1_gain"], width=width, label="XGBoost")
+    plt.title("f1 gain by interval")
+    plt.xlabel("interval")
+    plt.ylabel("f1 gain")
+    plt.xticks(list(x), rf_df["interval"])
+    plt.legend()
     plt.tight_layout()
-
-    output_path = os.path.join(RESULTS_DIR, f"feature_importance_{time_point}.png")
-    plt.savefig(output_path)
+    plt.savefig(os.path.join(RESULTS_DIR, "f1_gain_by_interval.png"))
     plt.close()
 
+    gain_df.to_csv(os.path.join(RESULTS_DIR, "f1_gain_by_interval.csv"), index=False)
 
-def save_model_visualizations() -> None:
-    plot_f1_by_time_point()
 
-    for time_point in [15, 20, 25]:
-        plot_feature_importance(time_point, top_n=10)
-
+def main() -> None:
+    plot_f1_model_comparison()
+    plot_f1_gain_by_interval()
     print("model plots saved")
 
 
 if __name__ == "__main__":
-    save_model_visualizations()
+    main()
