@@ -12,12 +12,12 @@ The final pipeline uses Riot League APIs to build player pools by rank, Riot Mat
 
 ## Data Sources
 
-| # | Data source | Name / short description | Type | Main use in project | Format | Estimated size |
-|---|---|---|---|---|---|---|
-| 1 | Riot League API | Ranked player pools by tier | API | Build high-, mid-, and low-elo player groups | JSON | multiple players |
-| 2 | Riot Match-V5 API | Ranked match IDs and match details | API | Collect match IDs, match details, and game-level features | JSON | 455 matches |
+| # | Data source | Name / short description | Type | Main use in project | Format | Estimated size      |
+|---|---|---|---|---|---|---------------------|
+| 1 | Riot League API | Ranked player pools by tier | API | Build high-, mid-, and low-elo player groups | JSON | multiple players    |
+| 2 | Riot Match-V5 API | Ranked match IDs and match details | API | Collect match IDs, match details, and game-level features | JSON | 455 matches         |
 | 3 | Riot Match-V5 Timeline API | Timeline data for individual matches | API | Extract team-level timeline features at 10, 15, 20, 25, and 30 minutes | JSON | 455 match timelines |
-| 4 | Riot Data Dragon | Static champion data | Web JSON | Add champion static data and support data integration | JSON | all champions |
+| 4 | Riot Data Dragon | Static champion data | Web JSON | Add champion static data and support data integration | JSON | 172 champions       |
 
 ## Analysis
 This project includes three kinds of analysis.
